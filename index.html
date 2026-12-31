@@ -1,26 +1,20 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>一周饮食运动打卡</title>
+<title>一周饮食打卡</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf5f1;color:#132d25;font:1rem/1.65 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:24px 16px 48px}header{background:#123f33;color:#fff;padding:26px;border-radius:22px}h1{margin:0;font-size:clamp(1.7rem,6vw,2.5rem)}p{margin:.4rem 0}progress{width:100%;accent-color:#8ce1af}nav{display:flex;gap:6px;margin:18px 0;flex-wrap:wrap}button,input[type=date]{font:inherit;border:1px solid #9cb8ac;border-radius:10px;background:white;color:#123f33;padding:7px 10px}button{cursor:pointer;flex:1;min-height:44px}button[aria-pressed=true]{background:#123f33;color:white}section{background:white;border-radius:18px;padding:16px;margin:12px 0}label.task{display:flex;align-items:flex-start;gap:12px;padding:12px 4px;border-bottom:1px solid #e1ece5;cursor:pointer}input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#17684d}strong{display:block}small{font-size:.88rem}h2{margin:.2rem 0}footer{color:#36564b}
 </style>
-<main><header><small>每周循环 · 饮食与宿舍运动</small><h1>一周饮食运动打卡</h1><label>查看日期 <input id="date" type="date"></label><p id="count"></p><progress id="bar" aria-label="本周完成进度"></progress></header>
+<main><header><small>每周循环 · 早餐、午餐、晚餐</small><h1>一周饮食打卡</h1><label>查看日期 <input id="date" type="date"></label><p id="count"></p><progress id="bar" aria-label="本周完成进度"></progress></header>
 <nav id="days" aria-label="选择星期"></nav><section id="tasks"></section><footer>勾选自动保存在当前浏览器。切换日期可查看其他周，餐单每周重复。</footer></main>
 <script>
-const breakfastOption='全麦面包 1–2 片或燕麦 1 小碗、鸡蛋 1 个、';
-const sweet='蒸红薯 1 个、番茄炒蛋 1 份、豆腐小半盒';
-const potato='蒸土豆 1 个、瘦肉 1 份、青菜';
-const rice='白米饭小半碗到半碗、';
 const plan=[
- ['全麦面包 1–2 片、鸡蛋 1 个、纯牛奶 1 盒',rice+'鸡腿 1 个（去皮吃）、西兰花',sweet],
- [breakfastOption+'无糖豆浆 1 杯',rice+'瘦牛肉 1 份、芹菜和菌菇',potato],
- ['牛奶燕麦 1 小碗、鸡蛋 1 个','轻食外卖：'+rice+'鸡胸肉 1 份、蔬菜，酱汁分装',sweet],
- [breakfastOption+'无糖酸奶 1 小杯',rice+'瘦猪肉 1 份、青椒和菜花',potato],
- [breakfastOption+'纯牛奶 1 盒',rice+'清蒸鱼 1 份、青菜',sweet],
- ['全麦面包 1–2 片、鸡蛋 1 个、无糖酸奶 1 小杯','轻食外卖：白米饭小半碗、蒸南瓜几块、虾仁或鸡胸肉 1 份、蔬菜，酱汁分装',potato],
- ['牛奶燕麦 1 小碗、鸡蛋 1 个',rice+'清蒸鱼或瘦肉 1 份、青菜和菌菇',sweet]
+ ["蒸红薯＋鸡蛋＋牛奶","白米饭＋鸡腿＋当天青菜，餐后苹果","蒸土豆＋鱼或虾＋当天青菜"],
+ ["燕麦粥＋鸡蛋＋牛奶","白米饭＋白切鸡＋当天青菜","紫薯＋鸡蛋＋当天青菜"],
+ ["蒸土豆＋鸡蛋＋牛奶","千本鹤（紫米杂粮＋鸡胸肉＋西兰花、番茄、黄瓜和玉米＋油醋汁），餐后苹果","贝贝南瓜＋白切鸡＋当天青菜"],
+ ["鸡蛋＋燕麦粥＋牛奶","白米饭＋去皮鸡腿＋当天青菜","蒸土豆＋鸡蛋＋当天青菜"],
+ ["燕麦粥＋鸡蛋＋牛奶","白米饭＋鱼或虾＋当天青菜，餐后苹果","紫薯＋鱼、虾或白切鸡＋当天青菜"],
+ ["蒸红薯＋鸡蛋＋牛奶","外卖群套餐（巴沙鱼黑椒意面＋煎蛋＋小青菜）","贝贝南瓜＋鸡蛋＋当天青菜"],
+ ["燕麦粥＋鸡蛋＋牛奶","白米饭＋鱼或白切鸡＋当天青菜","蒸土豆＋白切鸡、鱼或虾＋当天青菜"]
 ];
-const full='臀桥 10 次、鸟狗式每侧 6 次、侧卧抬腿每侧 8 次、靠墙俯卧撑 8 次。先做 1 轮，动作间休息约 30 秒，适应后可做 2 轮。';
-const light='臀桥 8 次、鸟狗式每侧 5 次、靠墙俯卧撑 6 次，做 1 轮。';
 const date=document.querySelector('#date'), nav=document.querySelector('#days'), panel=document.querySelector('#tasks');
 const names=['周一','周二','周三','周四','周五','周六','周日'];
 const key=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
@@ -40,14 +34,11 @@ function render(){
   btn.setAttribute('aria-pressed',String(index===i));
   btn.onclick=()=>{date.value=id;render();nav.children[i].focus()};
   nav.append(btn);
-  for(let j=0;j<(i===1||i===3?5:4);j++) total+=Number(Boolean(marks[id+'-'+j]));
+  for(let j=0;j<plan[i].length;j++) total+=Number(Boolean(marks[id+'-'+j]));
  });
- document.querySelector('#count').textContent='本周已完成 '+total+' / 30 项';
- const bar=document.querySelector('#bar');bar.max=30;bar.value=total;
+ document.querySelector('#count').textContent='本周已完成 '+total+' / 21 项';
+ const bar=document.querySelector('#bar');bar.max=21;bar.value=total;
  const entries=plan[index].map((meal,i)=>[['早餐','午餐','晚餐'][i],meal]);
- entries.push(['上楼','回宿舍慢走上 4 层']);
- if(index===1||index===3)entries.push(['完整练习',full]);
- if(index===5)entries.push(['可选轻练',light]);
  panel.replaceChildren();const heading=document.createElement('h2');heading.textContent=names[index]+'计划';panel.append(heading);
  entries.forEach(([title,body],i)=>{
   const row=document.createElement('label');row.className='task';
